@@ -15,6 +15,17 @@ assertConfig();
 // and buttons arrive as interactions. No privileged intents, so nothing extra
 // to toggle in the Developer Portal.
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const PORT = Number(process.env.PORT) || 8080;
+
+const server = createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end("I'm game is online!");
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`[web] server listening on port ${PORT}`);
+});
+import { createServer } from 'node:http';
 
 client.once(Events.ClientReady, async (c) => {
   console.log(`[role-bot] online as ${c.user.tag} in ${c.guilds.cache.size} server(s)`);
