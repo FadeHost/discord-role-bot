@@ -8,14 +8,28 @@ import {
 } from 'discord.js';
 import { config, assertConfig } from './src/config.js';
 import { commands, handleRoleMenu, BUTTON_PREFIX } from './src/commands.js';
-
+import { createServer } from 'node:http';
 assertConfig();
 
 // Guilds is the only gateway intent needed — role assignment uses the REST API,
 // and buttons arrive as interactions. No privileged intents, so nothing extra
 // to toggle in the Developer Portal.
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const PORT = Number(process.env.PORT) || 8080;
 
+const server = createServer((req, res) => {
+  if (req.url === '/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ status: 'online' }));
+  }
+
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end("I'm game is online!");
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`[web] server listening on port ${PORT}`);
+});
 client.once(Events.ClientReady, async (c) => {
   console.log(`[role-bot] online as ${c.user.tag} in ${c.guilds.cache.size} server(s)`);
   c.user.setActivity(config.activity);
